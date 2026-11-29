@@ -196,11 +196,15 @@
       var items = (data && data.items) || [];
       team.textContent = "";
       items.forEach(function (p) {
-        var av = h("div", { "class": "avatar" });
         var ph = safeUrl(p.photo);
-        if (ph) av.style.backgroundImage = "url('" + ph.replace(/'/g, "%27") + "')";
-        else av.textContent = String(p.name || "?").trim().charAt(0).toUpperCase();
-        var c = h("div", { "class": "card person top", style: "--c:var(--orange)" }, [av]);
+        var av;
+        if (ph) {
+          av = h("div", { "class": "avatar photo" });
+          av.appendChild(h("img", { src: ph, alt: p.name || "", width: "864", height: "1152", loading: "lazy", decoding: "async" }));
+        } else {
+          av = h("div", { "class": "avatar photo" }); av.textContent = String(p.name || "?").replace(/^(M\.|Mme)\s+/, "").trim().charAt(0).toUpperCase();
+        }
+        var c = h("div", { "class": "card person top team-card", style: "--c:var(--orange)" }, [av]);
         c.appendChild(h("h3", { text: p.name || "" }));
         var role = h("div", { "class": "role" }); role.appendChild(bi(p.role_fr, p.role_en)); c.appendChild(role);
         if (p.bio_fr || p.bio_en) c.appendChild(bi(p.bio_fr, p.bio_en, "p"));

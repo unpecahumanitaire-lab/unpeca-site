@@ -1,12 +1,60 @@
 {
   "items": [
     {
-      "name": "Badra Aliou COULIBALY",
-      "role_fr": "Président & CEO",
-      "role_en": "President & CEO",
-      "photo": "",
-      "bio_fr": "",
-      "bio_en": ""
+      "name": "M. Badra Aliou COULIBALY",
+      "role_fr": "Directeur Exécutif",
+      "role_en": "Executive Director",
+      "photo": "assets/uploads/equipe-badra-coulibaly.jpg",
+      "bio_fr": "Coordination générale, pilotage stratégique et représentation opérationnelle.",
+      "bio_en": "General coordination, strategic leadership and operational representation."
+    },
+    {
+      "name": "M. Thièkoura CISSÉ",
+      "role_fr": "Responsable des Programmes & Projets",
+      "role_en": "Head of Programmes & Projects",
+      "photo": "assets/uploads/equipe-thiekoura-cisse.jpg",
+      "bio_fr": "Conception, planification, coordination et mise en œuvre des programmes.",
+      "bio_en": "Design, planning, coordination and implementation of programmes."
+    },
+    {
+      "name": "M. Yacouba MALLÉ",
+      "role_fr": "Responsable Administration & Finances",
+      "role_en": "Head of Administration & Finance",
+      "photo": "assets/uploads/equipe-yacouba-malle.jpg",
+      "bio_fr": "Gestion administrative, comptable, budgétaire et financière.",
+      "bio_en": "Administrative, accounting, budgetary and financial management."
+    },
+    {
+      "name": "M. Abdoulaye Falaye DIALLO",
+      "role_fr": "Responsable Développement Institutionnel & Partenariats",
+      "role_en": "Head of Institutional Development & Partnerships",
+      "photo": "assets/uploads/equipe-abdoulaye-falaye-diallo.jpg",
+      "bio_fr": "Recherche de financements, développement des partenariats, relations institutionnelles et renforcement organisationnel.",
+      "bio_en": "Fundraising, partnership development, institutional relations and organisational strengthening."
+    },
+    {
+      "name": "M. Tièmoko DIARRA",
+      "role_fr": "Responsable Suivi-Évaluation, Redevabilité & Apprentissage (SERA/MEAL)",
+      "role_en": "Head of Monitoring, Evaluation, Accountability & Learning (MEAL)",
+      "photo": "assets/uploads/equipe-tiemoko-diarra.jpg",
+      "bio_fr": "Suivi des indicateurs, mesure des résultats, évaluation, gestion des retours des bénéficiaires et capitalisation.",
+      "bio_en": "Indicator monitoring, results measurement, evaluation, handling of beneficiary feedback and capitalisation of lessons learned."
+    },
+    {
+      "name": "Mme Fatoumata Bintou Ya SYLLA",
+      "role_fr": "Responsable Mobilisation Communautaire & Engagement Citoyen",
+      "role_en": "Head of Community Mobilisation & Civic Engagement",
+      "photo": "assets/uploads/equipe-fatoumata-bintou-ya-sylla.jpg",
+      "bio_fr": "Sensibilisation, mobilisation des communautés, participation citoyenne et engagement des jeunes et des femmes.",
+      "bio_en": "Awareness-raising, community mobilisation, civic participation and engagement of young people and women."
+    },
+    {
+      "name": "Mme Fatoumata CISSÉ",
+      "role_fr": "Responsable Communication & Visibilité",
+      "role_en": "Head of Communication & Visibility",
+      "photo": "assets/uploads/equipe-fatoumata-cisse.jpg",
+      "bio_fr": "Communication institutionnelle, relations médias, stratégie digitale et valorisation des actions.",
+      "bio_en": "Institutional communication, media relations, digital strategy and showcasing our actions."
     }
   ]
 }
