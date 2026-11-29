@@ -348,3 +348,9 @@ nav.main a{padding:9px 8px;font-size:.92rem}
 .team-card p{font-size:.92rem;margin:.2em 0 0}
 @media (max-width:980px){.team-card{flex-basis:calc((100% - 24px)/2);max-width:calc((100% - 24px)/2)}}
 @media (max-width:560px){.team-card{flex-basis:100%;max-width:340px}}
+
+/* axes d'intervention (accueil) : dernière ligne centrée */
+.axes-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.axes-grid>.axis{flex:0 0 calc((100% - 66px)/4);max-width:calc((100% - 66px)/4)}
+@media (max-width:980px){.axes-grid>.axis{flex-basis:calc((100% - 22px)/2);max-width:calc((100% - 22px)/2)}}
+@media (max-width:600px){.axes-grid>.axis{flex-basis:100%;max-width:100%}}
