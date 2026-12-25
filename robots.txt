@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://unpecahumanitaire-lab.github.io/unpeca-site/sitemap.xml
+Sitemap: https://unpecamali.org/sitemap.xml
