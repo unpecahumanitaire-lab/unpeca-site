@@ -1,0 +1,4 @@
+{
+  "_note": "Pages exclues de Google (noindex + absentes du sitemap) tant qu'elles n'ont pas de contenu réel. Pour les réintégrer : retirer leur nom de cette liste.",
+  "noindex": ["partenaires", "documents"]
+}

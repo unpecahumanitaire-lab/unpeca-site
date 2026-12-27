@@ -1,0 +1,95 @@
+# Publication automatique du site UNPECA
+# À chaque modification du dépôt (y compris depuis le tableau de bord /admin/) :
+#   1. construit le site (pages des projets et actualités, sitemap, images WebP),
+#   2. contrôle tout (liens, images, titres, canonical, sitemap...),
+#   3. ne publie QUE si tous les contrôles réussissent.
+# Si un contrôle échoue, la version précédente du site reste en ligne.
+name: Construire, contrôler et publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Droits par défaut : lecture seule. Les droits supplémentaires sont donnés
+# uniquement aux deux tâches qui en ont besoin.
+permissions:
+  contents: read
+
+# Une seule publication à la fois ; une publication en cours n'est jamais interrompue.
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+concurrency:
+  group: publication-du-site
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    name: Construire et contrôler
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # uniquement pour enregistrer content/slugs.json (nouvelles adresses)
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Pillow (images)
+        run: python -m pip install --disable-pip-version-check "Pillow>=10,<13"
+
+      - name: Construire le site et lancer les contrôles
+        run: python tools/build_site.py
+
+      - name: Vérifier qu'aucune donnée existante n'a été modifiée
+        run: |
+          # Seul content/slugs.json a le droit de changer (il ne fait que s'enrichir).
+          changed="$(git diff --name-only | grep -v '^content/slugs.json$' || true)"
+          if [ -n "$changed" ]; then
+            echo "Fichiers modifiés de façon inattendue :"; echo "$changed"; exit 1
+          fi
+
+      - name: Enregistrer les nouvelles adresses (content/slugs.json)
+        run: |
+          if ! git diff --quiet -- content/slugs.json; then
+            git config user.name  "unpeca-site-bot"
+            git config user.email "unpeca-site-bot@users.noreply.github.com"
+            git add content/slugs.json
+            git commit -m "Adresses des pages individuelles mises à jour automatiquement"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Préparer le site à publier (fichiers cachés inclus)
+        run: |
+          tar --dereference --hard-dereference --directory _site \
+              -cf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
+
+      - name: Déposer le site à publier
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 7
+          if-no-files-found: error
+
+  publier:
+    name: Publier sur GitHub Pages
+    needs: construire          # ne démarre que si la construction et tous les contrôles ont réussi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier
+        id: deployment
+        uses: actions/deploy-pages@v4

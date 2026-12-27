@@ -93,10 +93,26 @@
     return ("00000000" + (x >>> 0).toString(16)).slice(-8);
   }
   function load(name) {
-    return fetch("content/" + name + ".json", { cache: "no-cache" })
+    return fetch("/content/" + name + ".json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (txt) { var d = JSON.parse(txt); if (d && typeof d === "object") d.__sig = fnv(txt); return d; })
       .catch(function () { return null; });
+  }
+  // Adresses des pages individuelles (content/slugs.json) : utilisées seulement quand l'affichage est reconstruit
+  var slugsP = null;
+  function getSlugs() { return slugsP || (slugsP = load("slugs")); }
+  function pageLink(reg, kind, it) {
+    if (!reg || !reg[kind] || !it.body_fr) return null;
+    var map = reg[kind], keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      var e = map[keys[i]];
+      if (e && (e.title_fr === it.title_fr || (e.aliases || []).indexOf(it.title_fr) > -1)) {
+        var a = h("a", { "class": "more-link", href: "/" + kind + "/" + keys[i] + "/" });
+        a.appendChild(bi("Voir la page complète →", "View the full page →"));
+        return a;
+      }
+    }
+    return null;
   }
   function isCurrent(box, data) {
     return !!(data && box.getAttribute("data-sig") && data.__sig === box.getAttribute("data-sig"));
@@ -122,7 +138,8 @@
   /* ---------- Actualités ---------- */
   document.querySelectorAll("[data-news]").forEach(function (box) {
     var limit = parseInt(box.getAttribute("data-news"), 10) || 0;
-    load("actualites").then(function (data) {
+    Promise.all([load("actualites"), getSlugs()]).then(function (res) {
+      var data = res[0], reg = res[1];
       if (isCurrent(box, data)) return;
       var items = (data && data.items) || [];
       items.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -160,6 +177,7 @@
           var e = h("div", { "class": "en" }); e.appendChild(paragraphs(it.body_en || it.body_fr));
           det.appendChild(f); det.appendChild(e); body.appendChild(det);
         }
+        var nl = pageLink(reg, "actualites", it); if (nl) body.appendChild(nl);
         var card = h("article", { "class": "card news-card" + (it.pinned ? " pinned" : "") }, [thumb, body]);
         box.appendChild(card);
       });
@@ -301,7 +319,8 @@
   /* ---------- Projets ---------- */
   var projects = document.querySelector("[data-projects]");
   if (projects) {
-    load("projets").then(function (data) {
+    Promise.all([load("projets"), getSlugs()]).then(function (res) {
+      var data = res[0], reg = res[1];
       if (isCurrent(projects, data)) return;
       var items = (data && data.items) || [];
       projects.textContent = "";
@@ -327,6 +346,7 @@
           var pe = h("div", { "class": "en" }); pe.appendChild(paragraphs(p.body_en || p.body_fr));
           pd.appendChild(pf); pd.appendChild(pe); body.appendChild(pd);
         }
+        var pl = pageLink(reg, "projets", p); if (pl) body.appendChild(pl);
         projects.appendChild(h("article", { "class": "card news-card" + (items.length === 1 ? " wide" : "") }, [thumb, body]));
       });
     });

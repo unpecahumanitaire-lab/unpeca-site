@@ -360,3 +360,21 @@ nav.main a{padding:9px 8px;font-size:.92rem}
 picture{display:contents}
 .news-card .thumb img.cover{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .news-card.pinned .thumb.logo img.cover{top:22px;left:26px;width:calc(100% - 52px);height:calc(100% - 44px);object-fit:contain}
+
+/* Lot 2 phase 2 : lien des cartes, fil d'Ariane et pages individuelles */
+.news-card .more-link{display:inline-block;margin-top:10px;font-size:.92rem;font-weight:700;color:var(--blue);text-decoration:none}
+.news-card .more-link:hover,.news-card .more-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.breadcrumb{margin:0 0 1.1rem;font-size:.9rem}
+.breadcrumb ol{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;margin:0;padding:0;color:#cfd7ea}
+.breadcrumb li+li::before{content:"\203A";margin-right:8px;color:#9fb0d4}
+.breadcrumb a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.breadcrumb [aria-current]{color:#cfd7ea}
+.article{display:grid;gap:1.3rem;max-width:860px}
+.article-fig{margin:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--navy-soft)}
+.article-fig img{display:block;width:100%;height:auto}
+.article .prose{max-width:none}
+.related{margin-top:3rem;max-width:860px}
+.related h2{font-size:1.3rem}
+.related ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.related a{font-weight:700;color:var(--blue);text-decoration:none}
+.related a:hover{text-decoration:underline;text-underline-offset:3px}

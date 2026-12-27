@@ -7,7 +7,7 @@ backend:
   branch: main
 
 locale: fr
-site_url: https://unpecahumanitaire-lab.github.io/unpeca-site/
+site_url: https://unpecamali.org/
 media_folder: assets/uploads
 public_folder: assets/uploads
 

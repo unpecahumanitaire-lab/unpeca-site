@@ -1,0 +1,72 @@
+# Guide de maintenance du site UNPECA (unpecamali.org)
+
+## 1. Comment le site fonctionne
+
+- Vous publiez vos **actualités, projets, photos, équipe** depuis le tableau de bord : `https://unpecamali.org/admin/`.
+- Chaque « Publier » enregistre un fichier dans le dépôt GitHub. Cela déclenche **automatiquement** une construction du site (onglet **Actions** de GitHub), qui :
+  1. écrit le contenu dans les pages (visible par Google) et prépare les images WebP légères ;
+  2. crée **une page par projet et par actualité** disposant d'un texte complet ;
+  3. met à jour `sitemap.xml` ;
+  4. **contrôle** les liens, les images, les titres, les balises canonical et le sitemap ;
+  5. publie le site **uniquement si tous les contrôles réussissent**.
+- Durée : 1 à 3 minutes entre « Publier » et la mise en ligne.
+- Si un contrôle échoue, **la version précédente reste en ligne** et GitHub vous envoie un e-mail.
+
+## 2. Publier une actualité ou un projet (procédure courante)
+
+1. Ouvrez `https://unpecamali.org/admin/` et connectez-vous.
+2. Rubrique **Contenu du site → Actualités** (ou **Projets**) → **Nouvelle**.
+3. Remplissez les champs. Pour avoir une **page individuelle**, renseignez le **texte complet** (« Texte complet »).
+   Les champs « Description de la photo » sont facultatifs mais recommandés (Google et lecteurs d'écran).
+4. Cliquez sur **Publier**.
+5. Patientez 1 à 3 minutes. Contrôle : GitHub → onglet **Actions** : la ligne la plus récente doit avoir un rond **vert**.
+6. La page apparaît sur `https://unpecamali.org/actualites/…/` ou `…/projets/…/`.
+
+Modifier un contenu existant : même chose, **l'adresse (URL) de la page ne change jamais**, même si vous changez le titre.
+
+## 3. Les adresses des pages (content/slugs.json)
+
+- Créées automatiquement à partir du titre (sans accents, en minuscules, avec des tirets).
+- **Figées** dans `content/slugs.json` dès la première publication : modifier le titre ensuite ne change pas l'adresse.
+- Ne modifiez pas ce fichier à la main.
+- Supprimer un contenu depuis le tableau de bord supprime sa page (action volontaire). L'adresse n'est jamais réutilisée pour un autre contenu.
+
+## 4. Si la publication échoue (rond rouge dans Actions)
+
+1. GitHub → **Actions** → cliquez sur la ligne rouge → ouvrez l'étape en rouge.
+2. Le message indique le problème en français, par exemple : « lien ou fichier introuvable → assets/uploads/… » (photo manquante ou nom de photo modifié).
+3. Corrigez le contenu dans le tableau de bord (ou ajoutez la photo manquante) : une nouvelle construction démarre toute seule.
+4. Vous pouvez aussi cliquer sur **Re-run all jobs** après correction.
+Le site public n'est pas modifié tant que la construction n'a pas réussi.
+
+## 5. Revenir à la version précédente
+
+- **Cas 1 : un contenu publié pose problème** : corrigez-le ou dépubliez-le depuis le tableau de bord ; la publication suivante remplace la précédente.
+- **Cas 2 : retour complet à une version qui fonctionnait** : GitHub → **Actions** → ouvrez une ancienne exécution **verte** → **Re-run all jobs**. Le site est reconstruit puis publié à partir de cette version-là.
+- **Cas 3 : annuler une modification précise** : GitHub → **Code** → **commits** → ouvrez la modification → **Revert**. Une nouvelle publication se lance.
+- **Sauvegarde complète** : GitHub → **Code** → **Download ZIP** (à faire régulièrement, par exemple chaque mois).
+
+## 6. Rubriques Partenaires et Documents
+
+- Elles restent dans le menu mais sont **exclues de Google** (balise `noindex`, absentes du sitemap) tant qu'elles sont vides.
+- Quand elles contiennent des informations réelles : ouvrez `tools/site-config.json` et retirez le nom de la rubrique de la liste `"noindex"` (par exemple `["documents"]`). La rubrique est alors indexée et ajoutée au sitemap à la publication suivante.
+
+## 7. Entretien annuel
+
+- `well-known/security.txt` contient une date d'expiration (`Expires`, actuellement novembre 2027) : à renouveler chaque année.
+- Domaine `unpecamali.org` : renouvellement automatique prévu sur Cloudflare (vérifier chaque année).
+- Vérifier de temps en temps dans Search Console : indexation, erreurs, sitemap.
+
+## 8. Pour les développeurs : fichiers importants
+
+| Fichier | Rôle |
+|---|---|
+| `.github/workflows/publier-le-site.yml` | Automatisation (construction, contrôles, publication) |
+| `tools/build_site.py` | Assemble le site dans `_site/`, crée les pages, le sitemap, lance les contrôles |
+| `tools/build_static.py` | Écrit le contenu dans le HTML (actualités, projets, galerie, équipe) et crée les WebP |
+| `tools/site-config.json` | Pages exclues de Google |
+| `content/*.json` | Données gérées par le tableau de bord (jamais modifiées par l'automatisation) |
+| `content/slugs.json` | Adresses figées des pages individuelles (seul fichier que l'automatisation écrit) |
+| `well-known/security.txt` | Publié sur `/.well-known/security.txt` |
+
+Test en local : `pip install Pillow` puis `python3 tools/build_site.py` ; le site assemblé est dans `_site/`.

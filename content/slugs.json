@@ -1,0 +1,82 @@
+{
+  "_note": "Adresses (URL) des pages individuelles. Fichier géré automatiquement : une adresse, une fois créée, ne change jamais, même si le titre est modifié. Ne pas modifier à la main.",
+  "actualites": {
+    "maracana-lumieres-ramadan-2e-edition": {
+      "aliases": [],
+      "image": "assets/uploads/actu-maracana-ramadan2027-banniere.jpg",
+      "title_fr": "Maracana des Lumières du Ramadan, 2e édition (2027) : « Unis sous les étoiles, forts par nos valeurs »"
+    },
+    "ramadan-2027-appel-solidarite-familles": {
+      "aliases": [],
+      "image": "assets/uploads/actu-ramadan2027-banniere.jpg",
+      "title_fr": "Ramadan 2027 : appel à la solidarité en faveur des familles vulnérables (2e édition)"
+    }
+  },
+  "projets": {
+    "accueil-accompagnement-personnes-deplacees-internes": {
+      "aliases": [],
+      "image": "assets/uploads/deplaces-aide-materielle.jpg",
+      "title_fr": "Accueil et accompagnement de personnes déplacées internes à Kalaban-Coro Plateau"
+    },
+    "action-jeunesse-paix": {
+      "aliases": [],
+      "image": "assets/uploads/yap-commune5-table-ronde.jpg",
+      "title_fr": "Action de la jeunesse pour la paix : rôles et responsabilités des acteurs locaux sur le vivre ensemble"
+    },
+    "campagne-communautaire-voix-paix": {
+      "aliases": [],
+      "image": "assets/uploads/voixdepaix-mobilisation-foule.jpg",
+      "title_fr": "Campagne communautaire « Voix de Paix »"
+    },
+    "cohesion-sociale-non-violence-ecole": {
+      "aliases": [],
+      "image": "assets/uploads/scolaire-consignes.jpg",
+      "title_fr": "Cohésion sociale et non-violence à l'école par le sport : tournoi interclasse"
+    },
+    "consultation-medicale-gratuite-don-medicaments": {
+      "aliases": [],
+      "image": "assets/uploads/sante-affiche-1.jpg",
+      "title_fr": "Consultation médicale gratuite et don de médicaments"
+    },
+    "foot-grandir-paix": {
+      "aliases": [],
+      "image": "assets/uploads/foot-match.jpg",
+      "title_fr": "Foot pour grandir en paix : le Maracana 1 contre 1"
+    },
+    "foot-grandir-paix-2e-edition": {
+      "aliases": [],
+      "image": "assets/uploads/foot2-champions.jpg",
+      "title_fr": "Foot pour grandir en paix, 2ᵉ édition : le Maracana 1 contre 1 couronne ses champions"
+    },
+    "journee-citoyenne-reboisement-assainissement": {
+      "aliases": [],
+      "image": "assets/uploads/citoyenne-famille.jpg",
+      "title_fr": "Journée citoyenne de reboisement et d'assainissement"
+    },
+    "journee-sante-tous-collecte-sang": {
+      "aliases": [],
+      "image": "assets/uploads/sante2-collecte-sang.jpg",
+      "title_fr": "Journée Santé pour tous et collecte de sang pour les FAMa : 425 consultations gratuites et 32 poches de sang"
+    },
+    "lancement-livre-murmures-nocturnes": {
+      "aliases": [],
+      "image": "assets/uploads/livre-equipe-auteure.jpg",
+      "title_fr": "Lancement du livre « Murmures nocturnes » : la lecture et la jeunesse à l'honneur"
+    },
+    "maracana-lumieres-ramadan-2026": {
+      "aliases": [],
+      "image": "assets/uploads/maracana-ramadan-equipe.jpg",
+      "title_fr": "Maracana des Lumières du Ramadan 2026 : la jeunesse unie par le sport"
+    },
+    "peace-connect-forum-mondial-artisans": {
+      "aliases": [],
+      "image": "assets/uploads/peaceconnect-delegation.jpg",
+      "title_fr": "Peace Connect : le Forum mondial des artisans de paix à Nairobi"
+    },
+    "solidarite-ramadan-2026": {
+      "aliases": [],
+      "image": "assets/uploads/ramadan-distribution-vivres.jpg",
+      "title_fr": "Solidarité Ramadan 2026 : vivres et viande pour des familles vulnérables"
+    }
+  }
+}

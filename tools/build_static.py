@@ -15,13 +15,13 @@ Usage :  python3 tools/build_static.py          (depuis la racine du site)
 import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT)
 try:
     from PIL import Image
 except ImportError:
     Image = None
 
 EMBLEM = "assets/emblem.png"
+PAGE_URL = None   # fonction (type, item) -> adresse de la page individuelle, ou None (fournie par build_site.py)
 WEBP_DIR = "assets/uploads/webp"
 WEBP_MAX = 1000          # largeur maximale des versions WebP (px)
 WEBP_QUALITY = 80
@@ -126,6 +126,15 @@ def date_bi(iso):
             f'<time class="en" datetime="{esc(iso)}">{d} {MONTHS_EN[mo-1]} {y}</time>')
 
 
+def more_link(kind, it):
+    """Lien discret vers la page individuelle (si elle existe)."""
+    url = PAGE_URL(kind, it) if PAGE_URL else None
+    if not url:
+        return ""
+    return (f'<a class="more-link" href="{esc(url)}"><span class="fr">Voir la page complète →</span>'
+            f'<span class="en">View the full page →</span></a>')
+
+
 def alt_for(it, kind, banner, logo):
     t_fr, t_en = it.get("title_fr", ""), it.get("title_en") or it.get("title_fr", "")
     if it.get("image_alt_fr") or it.get("image_alt_en"):
@@ -178,6 +187,7 @@ def news_html(items, limit):
             body += ('<details><summary><span class="fr">Lire la suite</span><span class="en">Read more</span></summary>'
                      f'<div class="fr">{paragraphs(it.get("body_fr"))}</div>'
                      f'<div class="en">{paragraphs(it.get("body_en") or it.get("body_fr"))}</div></details>')
+        body += more_link("actualites", it)
         out.append(f'<article class="card news-card{" pinned" if it.get("pinned") else ""}">'
                    f'{thumb_html(it, eager=(n == 0 and not limit))}<div class="body">{body}</div></article>')
     return "".join(out)
@@ -202,6 +212,7 @@ def projects_html(items):
             body += ('<details><summary><span class="fr">Lire la suite</span><span class="en">Read more</span></summary>'
                      f'<div class="fr">{paragraphs(p.get("body_fr"))}</div>'
                      f'<div class="en">{paragraphs(p.get("body_en") or p.get("body_fr"))}</div></details>')
+        body += more_link("projets", p)
         img = safe_url(p.get("image"))
         if img:
             fr, en = alt_for(p, "", False, False)
@@ -269,7 +280,8 @@ def inject(fname, attr, inner, signature, add_class=None):
         f.write(s.encode("utf-8"))
 
 
-def main():
+def main(root=None):
+    os.chdir(root or ROOT)
     if Image is None:
         print("Pillow absent : pas de WebP (le site reste fonctionnel avec les photos d'origine).")
     actus_txt = read("content/actualites.json"); actus = json.loads(actus_txt).get("items", [])
