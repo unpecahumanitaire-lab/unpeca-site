@@ -168,7 +168,7 @@ form.contact textarea{min-height:150px;resize:vertical}
 /* pied de page */
 footer.site{background:var(--navy-dark);color:#cfd7ea;padding:56px 0 24px;margin-top:0}
 footer.site a{color:#fff}
-footer.site h4{color:#fff;font-family:var(--font-display);margin:0 0 12px;font-size:1.1rem}
+footer.site h4,footer.site h3,footer.site h2{color:#fff;font-family:var(--font-display);margin:0 0 12px;font-size:1.1rem}
 .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:30px}
 .foot-grid ul{list-style:none;margin:0;padding:0}
 .foot-grid li{margin-bottom:8px}
@@ -272,8 +272,9 @@ nav.main a.btn-don:hover{background:var(--don-dark);color:#fff}
 .btn-don-top{display:none;padding:9px 14px;font-size:.82rem;margin-left:auto}
 .btn-don-lg{font-size:1.1rem;padding:15px 30px;border-radius:10px;margin:6px 0 14px}
 .foot-don{margin:6px 0 20px}
-.foot-don h4{margin:0 0 6px;font-size:1.15rem}
+.foot-don h4,.foot-don h3,.foot-don h2{margin:0 0 6px;font-size:1.15rem}
 .foot-don p{margin:0;max-width:34ch;font-size:.95rem}
+footer.site h3,footer.site h2{line-height:inherit}
 .foot-follow{margin:0 0 10px;font-size:1rem}
 .num-2{margin-top:2px}
 section[id]{scroll-margin-top:96px}
