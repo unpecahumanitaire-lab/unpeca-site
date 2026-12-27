@@ -118,7 +118,7 @@ section.alt{background:var(--paper)}
 
 /* actualités */
 .news-card{display:flex;flex-direction:column;padding:0}
-.news-card .thumb{aspect-ratio:16/9;background:var(--navy-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.news-card .thumb{position:relative;aspect-ratio:16/9;background:var(--navy-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center}
 .news-card .thumb img.ph{width:90px;opacity:.55}
 .news-card .body{padding:20px 22px 24px}
 .news-card time{font-size:.85rem;color:var(--muted);font-weight:600}
@@ -128,7 +128,7 @@ section.alt{background:var(--paper)}
 /* galerie */
 .gallery{columns:3 260px;column-gap:16px}
 .gallery figure{margin:0 0 16px;break-inside:avoid;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line);cursor:zoom-in}
-.gallery img{width:100%}
+.gallery img{width:100%;height:auto}
 .gallery figcaption{padding:10px 14px;font-size:.92rem;color:var(--muted)}
 .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .video{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
@@ -355,3 +355,8 @@ nav.main a{padding:9px 8px;font-size:.92rem}
 .axes-grid>.axis{flex:0 0 calc((100% - 66px)/4);max-width:calc((100% - 66px)/4)}
 @media (max-width:980px){.axes-grid>.axis{flex-basis:calc((100% - 22px)/2);max-width:calc((100% - 22px)/2)}}
 @media (max-width:600px){.axes-grid>.axis{flex-basis:100%;max-width:100%}}
+
+/* Lot 2 : images de cartes en vraies balises <img> (rendu identique à l'ancien fond CSS) */
+picture{display:contents}
+.news-card .thumb img.cover{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.news-card.pinned .thumb.logo img.cover{top:22px;left:26px;width:calc(100% - 52px);height:calc(100% - 44px);object-fit:contain}

@@ -19,6 +19,10 @@
     document.querySelectorAll("[data-title-fr]").forEach(function () {});
     var t = document.documentElement.getAttribute("data-title-" + l);
     if (t) document.title = t;
+    document.querySelectorAll("img[data-alt-fr]").forEach(function (im) {
+      var a = im.getAttribute("data-alt-" + l) || im.getAttribute("data-alt-fr");
+      if (a !== null) im.setAttribute("alt", a);
+    });
   }
   setLang(getLang());
   document.querySelectorAll(".lang button").forEach(function (b) {
@@ -81,10 +85,32 @@
     var frag = document.createDocumentFragment(); frag.appendChild(f); frag.appendChild(e);
     return frag;
   }
+  // Signature (FNV-1a 32 bits) du fichier JSON : identique à celle de tools/build_static.py.
+  // Si elle correspond à celle du HTML déjà publié, le contenu statique est conservé.
+  function fnv(text) {
+    var x = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) { x ^= text.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; }
+    return ("00000000" + (x >>> 0).toString(16)).slice(-8);
+  }
   function load(name) {
     return fetch("content/" + name + ".json", { cache: "no-cache" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (txt) { var d = JSON.parse(txt); if (d && typeof d === "object") d.__sig = fnv(txt); return d; })
       .catch(function () { return null; });
+  }
+  function isCurrent(box, data) {
+    return !!(data && box.getAttribute("data-sig") && data.__sig === box.getAttribute("data-sig"));
+  }
+  // Image de carte : vraie balise <img> (texte alternatif FR/EN), même rendu que l'ancien fond CSS
+  function coverImg(src, altFr, altEn) {
+    return h("img", { "class": "cover", src: src, alt: altFr, "data-alt-fr": altFr, "data-alt-en": altEn, loading: "lazy", decoding: "async" });
+  }
+  function altOf(it, banner, logo) {
+    if (it.image_alt_fr || it.image_alt_en) { var f = it.image_alt_fr || it.image_alt_en; return [f, it.image_alt_en || f]; }
+    var tf = it.title_fr || "", te = it.title_en || tf;
+    if (logo) return ["Logo complet de l'UNPECA", "Full UNPECA logo"];
+    if (banner) return ["Bannière : " + tf, "Banner: " + te];
+    return ["Photo : " + tf, "Photo: " + te];
   }
   function emptyBox(frText, enText) {
     var d = h("div", { "class": "empty" });
@@ -97,6 +123,7 @@
   document.querySelectorAll("[data-news]").forEach(function (box) {
     var limit = parseInt(box.getAttribute("data-news"), 10) || 0;
     load("actualites").then(function (data) {
+      if (isCurrent(box, data)) return;
       var items = (data && data.items) || [];
       items.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       var pinnedItems = items.filter(function (x) { return x.pinned; });
@@ -111,12 +138,12 @@
       items.forEach(function (it) {
         var img = safeUrl(it.image);
         var thumb = h("div", { "class": "thumb" + (img && /banniere/i.test(img) ? " poster" : "") + (it.pinned && img && /logo/i.test(img) ? " logo" : "") });
-        if (img) thumb.style.backgroundImage = "url('" + img.replace(/'/g, "%27") + "')";
+        if (img) { var al = altOf(it, /banniere/i.test(img), !!(it.pinned && /logo/i.test(img))); thumb.appendChild(coverImg(img, al[0], al[1])); }
         if (img && /banniere/i.test(img)) { var pi = new Image(); pi.onload = function () { if (pi.naturalWidth && pi.naturalHeight) thumb.style.aspectRatio = pi.naturalWidth + " / " + pi.naturalHeight; }; pi.src = img; }
         if (!img) thumb.appendChild(h("img", { "class": "ph", src: EMBLEM, alt: "" }));
         var body = h("div", { "class": "body" });
         var meta = h("div", { "class": "news-meta" });
-        var t = h("time", {}); t.appendChild(dateBi(it.date));
+        var t = h("span", { "class": "news-date" }); t.appendChild(dateBi(it.date));
         meta.appendChild(t);
         if (it.location) meta.appendChild(h("span", { text: "· " + it.location }));
         if (it.category) {
@@ -143,8 +170,10 @@
   var gal = document.querySelector("[data-gallery]");
   var vids = document.querySelector("[data-videos]");
   if (gal || vids) {
+    if (gal) bindGallery(gal);
     load("galerie").then(function (data) {
       data = data || {};
+      if (gal && isCurrent(gal, data)) gal = null;
       if (gal) {
         gal.textContent = "";
         var photos = data.photos || [];
@@ -152,14 +181,14 @@
         photos.forEach(function (p) {
           var src = safeUrl(p.image); if (!src) return;
           var fig = h("figure");
-          fig.appendChild(h("img", { src: src, alt: p.caption_fr || "", loading: "lazy" }));
+          fig.appendChild(h("img", { src: src, alt: p.caption_fr || "", "data-alt-fr": p.caption_fr || "", "data-alt-en": p.caption_en || p.caption_fr || "", loading: "lazy", decoding: "async" }));
           if (p.caption_fr || p.caption_en) {
             var cap = h("figcaption"); cap.appendChild(bi(p.caption_fr, p.caption_en)); fig.appendChild(cap);
           }
-          fig.addEventListener("click", function () { openLightbox(src, p.caption_fr); });
           gal.appendChild(fig);
         });
         if (photos.length) gal.className = "gallery";
+        bindGallery(gal);
       }
       if (vids) {
         vids.textContent = "";
@@ -180,6 +209,16 @@
       }
     });
   }
+  // Clic sur une photo : agrandissement (fonctionne sur le HTML statique comme sur le HTML reconstruit)
+  function bindGallery(gal) {
+    if (gal.getAttribute("data-bound") === "1" && !gal.hasAttribute("data-rebuilt")) return;
+    gal.setAttribute("data-bound", "1");
+    gal.addEventListener("click", function (e) {
+      var fig = e.target.closest ? e.target.closest("figure") : null;
+      var im = fig && fig.querySelector("img");
+      if (im) openLightbox(im.getAttribute("src"), im.getAttribute("data-alt-fr") || im.getAttribute("alt"));
+    });
+  }
   function openLightbox(src, alt) {
     var lb = document.querySelector(".lightbox");
     if (!lb) { lb = h("div", { "class": "lightbox", role: "dialog", "aria-modal": "true" }); document.body.appendChild(lb); lb.addEventListener("click", function () { lb.classList.remove("open"); }); }
@@ -193,6 +232,7 @@
   var team = document.querySelector("[data-team]");
   if (team) {
     load("equipe").then(function (data) {
+      if (isCurrent(team, data)) return;
       var items = (data && data.items) || [];
       team.textContent = "";
       items.forEach(function (p) {
@@ -262,13 +302,14 @@
   var projects = document.querySelector("[data-projects]");
   if (projects) {
     load("projets").then(function (data) {
+      if (isCurrent(projects, data)) return;
       var items = (data && data.items) || [];
       projects.textContent = "";
       if (!items.length) { projects.className = ""; projects.appendChild(emptyBox("Les fiches projets seront publiées prochainement.", "Project pages will be published soon.")); return; }
       items.forEach(function (p) {
         var img = safeUrl(p.image);
         var thumb = h("div", { "class": "thumb" });
-        if (img) thumb.style.backgroundImage = "url('" + img.replace(/'/g, "%27") + "')";
+        if (img) { var pal = altOf(p, false, false); thumb.appendChild(coverImg(img, pal[0], pal[1])); }
         else thumb.appendChild(h("img", { "class": "ph", src: EMBLEM, alt: "" }));
         var body = h("div", { "class": "body" });
         var t = h("h3"); t.appendChild(bi(p.title_fr, p.title_en)); body.appendChild(t);

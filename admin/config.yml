@@ -35,6 +35,8 @@ collections:
               - { label: Texte complet (français), name: body_fr, widget: text, required: false, hint: "Facultatif. Un paragraphe par ligne." }
               - { label: Texte complet (anglais), name: body_en, widget: text, required: false }
               - { label: Photo, name: image, widget: image, required: false }
+              - { label: Description de la photo (français), name: image_alt_fr, widget: string, required: false, hint: "Facultatif. Décrit ce que montre la photo, pour Google et les lecteurs d'écran. Ex. : Des bénévoles distribuent des vivres." }
+              - { label: Description de la photo (anglais), name: image_alt_en, widget: string, required: false }
               - { label: Épingler en première position, name: pinned, widget: boolean, default: false, required: false, hint: "Garde cette carte tout en haut, avant les autres actualités." }
 
       # ------------------------------------------------------------ PROJETS
@@ -56,6 +58,8 @@ collections:
               - { label: Texte complet (français), name: body_fr, widget: text, required: false, hint: "Facultatif. Un paragraphe par ligne." }
               - { label: Texte complet (anglais), name: body_en, widget: text, required: false }
               - { label: Photo principale, name: image, widget: image, required: false }
+              - { label: Description de la photo (français), name: image_alt_fr, widget: string, required: false, hint: "Facultatif. Décrit ce que montre la photo, pour Google et les lecteurs d'écran." }
+              - { label: Description de la photo (anglais), name: image_alt_en, widget: string, required: false }
 
       # ------------------------------------------------------------ GALERIE
       - name: galerie
