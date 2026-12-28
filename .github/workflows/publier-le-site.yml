@@ -1,9 +1,11 @@
 # Publication automatique du site UNPECA
 # À chaque modification du dépôt (y compris depuis le tableau de bord /admin/) :
 #   1. construit le site (pages des projets et actualités, sitemap, images WebP),
-#   2. contrôle tout (liens, images, titres, canonical, sitemap...),
-#   3. ne publie QUE si tous les contrôles réussissent.
+#   2. contrôle tout (liens, images, titres, canonical, sitemap, données structurées, dates...),
+#   3. ne publie QUE si tous les contrôles réussissent,
+#   4. vérifie ensuite que le site publié répond correctement.
 # Si un contrôle échoue, la version précédente du site reste en ligne.
+# Un résumé lisible de chaque exécution (avertissements compris) s'affiche en bas de la page de l'exécution.
 name: Construire, contrôler et publier le site
 
 on:
@@ -30,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write   # uniquement pour enregistrer content/slugs.json (nouvelles adresses)
+      contents: write   # uniquement pour enregistrer content/slugs.json et content/lastmod.json (suivi automatique)
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -48,19 +50,21 @@ jobs:
 
       - name: Vérifier qu'aucune donnée existante n'a été modifiée
         run: |
-          # Seul content/slugs.json a le droit de changer (il ne fait que s'enrichir).
-          changed="$(git diff --name-only | grep -v '^content/slugs.json$' || true)"
+          # Seuls content/slugs.json et content/lastmod.json (suivi automatique) ont le droit de changer.
+          changed="$(git diff --name-only | grep -v -E '^content/(slugs|lastmod)\.json$' || true)"
           if [ -n "$changed" ]; then
             echo "Fichiers modifiés de façon inattendue :"; echo "$changed"; exit 1
           fi
 
-      - name: Enregistrer les nouvelles adresses (content/slugs.json)
+      - name: Enregistrer le suivi automatique (adresses et dates de modification)
         run: |
-          if ! git diff --quiet -- content/slugs.json; then
+          for f in content/slugs.json content/lastmod.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
             git config user.name  "unpeca-site-bot"
             git config user.email "unpeca-site-bot@users.noreply.github.com"
-            git add content/slugs.json
-            git commit -m "Adresses des pages individuelles mises à jour automatiquement"
+            git commit -m "Suivi automatique mis à jour (adresses des pages, dates de modification)"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
@@ -86,6 +90,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -93,3 +99,36 @@ jobs:
       - name: Publier
         id: deployment
         uses: actions/deploy-pages@v4
+
+  controler:
+    name: Vérifier le site en ligne
+    needs: publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Contrôler les pages essentielles
+        env:
+          URL: ${{ needs.publier.outputs.page_url }}
+        run: |
+          # Le site est déjà publié : ce contrôle ne peut rien annuler, il sert d'alerte
+          # (un échec envoie un e-mail GitHub). Quelques essais : la mise en ligne peut prendre une minute.
+          base="${URL%/}"
+          check() {  # adresse, texte attendu
+            for i in 1 2 3 4 5 6; do
+              body="$(curl -fsSL --max-time 20 "$base$1" 2>/dev/null || true)"
+              if echo "$body" | grep -q -F "$2"; then echo "OK  $1"; return 0; fi
+              sleep 15
+            done
+            echo "ÉCHEC  $1 (texte attendu : $2)"; return 1
+          }
+          fail=0
+          check "/" 'rel="canonical" href="https://unpecamali.org/"' || fail=1
+          check "/" 'application/ld+json' || fail=1
+          check "/sitemap.xml" '<urlset' || fail=1
+          check "/robots.txt" 'Sitemap:' || fail=1
+          check "/.well-known/security.txt" 'Contact:' || fail=1
+          if [ "$fail" = 1 ]; then
+            echo "Le site est publié mais un contrôle en ligne a échoué : ouvrez le site et vérifiez-le."; exit 1
+          fi
