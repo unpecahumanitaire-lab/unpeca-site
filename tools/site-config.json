@@ -1,4 +1,9 @@
 {
   "_note": "Pages exclues de Google (noindex + absentes du sitemap) tant qu'elles n'ont pas de contenu réel. Pour les réintégrer : retirer leur nom de cette liste.",
-  "noindex": ["partenaires", "documents"]
+  "noindex": [
+    "partenaires",
+    "documents"
+  ],
+  "telephones_confirmes": [],
+  "_note_telephones": "Numéros de téléphone autorisés dans les données structurées (JSON-LD). Laisser vide tant que l'association n'a pas confirmé les numéros à publier."
 }

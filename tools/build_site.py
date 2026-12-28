@@ -14,7 +14,7 @@ content/slugs.json qui ne fait que s'enrichir) :
   6. contrôle tout (liens, images, titres, canonical, sitemap...) : en cas d'erreur
      le script s'arrête avec un code d'erreur et RIEN n'est publié.
 """
-import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
+import datetime, hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +22,7 @@ OUT = os.path.join(ROOT, "_site")
 B = "https://unpecamali.org/"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_static as bs  # noqa: E402
+import seo_data as sd  # noqa: E402
 
 try:
     from PIL import Image
@@ -204,7 +205,7 @@ def bi_html(fr, en, tag="span", cls=""):
     return bs.bi(fr, en, tag, cls)
 
 
-def build_individual_pages(site, kind, items, assigned, shell):
+def build_individual_pages(site, kind, items, assigned, shell, lm, cfg):
     folder, section_page, (sec_fr, sec_en), (lab_fr, lab_en) = KINDS[kind]
     head_lines, body_start, foot = shell
     pages = []
@@ -222,22 +223,12 @@ def build_individual_pages(site, kind, items, assigned, shell):
         og_abs = B + og if og else B + "assets/og-unpeca.png"
         alt_fr, alt_en = bs.alt_for(it, kind, bool(img and re.search("banniere", img, re.I)), False)
         date = str(it.get("date", ""))[:10] if kind == "actualites" and re.match(r"\d{4}-\d{2}-\d{2}", str(it.get("date", ""))) else ""
-        # -- JSON-LD
-        art = {"@type": "NewsArticle" if kind == "actualites" else "Article", "@id": url + "#article",
-               "headline": short(t_fr, 110), "description": desc, "inLanguage": "fr", "mainEntityOfPage": url,
-               "image": [og_abs],
-               "author": {"@type": "Organization", "name": "UNPECA", "url": B},
-               "publisher": {"@type": "Organization", "name": "UNPECA", "url": B,
-                             "logo": {"@type": "ImageObject", "url": B + "assets/logo-web.png"}}}
-        if date:
-            art["datePublished"] = date
-        if it.get("location"):
-            art["contentLocation"] = {"@type": "Place", "name": it["location"]}
-        crumbs = {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Accueil", "item": B},
-            {"@type": "ListItem", "position": 2, "name": sec_fr, "item": B + section_page},
-            {"@type": "ListItem", "position": 3, "name": short(t_fr, 90), "item": url}]}
-        ld = json.dumps({"@context": "https://schema.org", "@graph": [crumbs, art]}, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        # -- JSON-LD (voir tools/seo_data.py)
+        lastmod = lm.get(url)
+        graph = sd.individual_graph(
+            ROOT, kind, url, sec_fr, B + section_page, t_fr, desc, og_abs, True, it.get("location"), date,
+            it.get("date_debut"), it.get("date_fin"), lastmod, short)
+        ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2).replace("</", "<\\/")
         # -- <head>
         h = ['<!doctype html>', f'<html lang="fr" data-title-fr="{esc(title)}" data-title-en="{esc(title_en)}">']
         h += [ln for ln in head_lines if not ln.startswith("<!doctype")]
@@ -295,7 +286,7 @@ def build_individual_pages(site, kind, items, assigned, shell):
                 f'</article>{related}</div></section>\n\n</main>')
         page = "\n".join(h) + "\n" + body_start + main + foot
         wr(os.path.join(site, folder, slug, "index.html"), page)
-        pages.append({"url": url, "path": f"{folder}/{slug}/index.html", "lastmod": date, "kind": kind, "slug": slug})
+        pages.append({"url": url, "path": f"{folder}/{slug}/index.html", "lastmod": lastmod, "kind": kind, "slug": slug})
     return pages
 
 
@@ -316,18 +307,49 @@ def set_robots(site, name, noindex):
     wr(p, s)
 
 
-def write_sitemap(site, noindex, pages):
+def write_sitemap(site, noindex, pages, lm):
     rows = []
     for path, _ in SITEMAP_ORDER:
         if path[:-5] in noindex:
             continue
-        rows.append(f"  <url><loc>{B}{path}</loc></url>")
+        d = lm.get(B + path)
+        rows.append(f"  <url><loc>{B}{path}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>")
     for p in pages:
-        lm = f"<lastmod>{p['lastmod']}</lastmod>" if p["lastmod"] else ""
-        rows.append(f"  <url><loc>{p['url']}</loc>{lm}</url>")
+        d = f"<lastmod>{p['lastmod']}</lastmod>" if p["lastmod"] else ""
+        rows.append(f"  <url><loc>{p['url']}</loc>{d}</url>")
     wr(os.path.join(site, "sitemap.xml"),
        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n")
     return [re.search(r"<loc>(.*?)</loc>", r).group(1) for r in rows]
+
+
+# ------------------------------------------------------------------ données structurées des pages principales
+def h1_text(text):
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", text, flags=re.S)
+    if not m:
+        return ""
+    fr = re.search(r'<span class="fr">(.*?)</span>', m.group(1), flags=re.S)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(fr.group(1) if fr else m.group(1)))).strip()
+
+
+def nav_label(text, path):
+    """Nom de la page dans le menu (ex. « Contact »), plus court que le titre H1."""
+    m = re.search(r'<a href="' + re.escape(path) + r'"[^>]*><span class="fr">(.*?)</span>', text, flags=re.S)
+    return re.sub(r"<[^>]+>", "", html.unescape(m.group(1))).strip() if m else ""
+
+
+def inject_main_jsonld(site, cfg, reglages, lm, skip):
+    """Écrit les données structurées de chaque page principale indexable (le JSON-LD de la source est remplacé)."""
+    for path, _ in SITEMAP_ORDER:
+        name = path[:-5] if path else "index"
+        if name in skip:
+            continue
+        p = os.path.join(site, "index.html" if not path else path)
+        text = rd(p)
+        sc = Scan(); sc.feed(text)
+        url = B + path
+        graph = sd.main_page_graph(ROOT, cfg, reglages, name, url, sc.title.strip(), sc.meta.get("description", ""),
+                                   nav_label(text, path) or h1_text(text), lm.get(url))
+        wr(p, sd.inject_jsonld(text, graph))
 
 
 # ------------------------------------------------------------------ contrôles
@@ -439,6 +461,96 @@ def verify(site, sitemap_urls, pages, noindex, old_registry, new_registry, items
     return not ERRORS
 
 
+def walk_ld(node, types, keys):
+    if isinstance(node, dict):
+        t = node.get("@type")
+        for x in ([t] if isinstance(t, str) else (t or [])):
+            types.append(x)
+        for k, v in node.items():
+            keys.append((k, v))
+            walk_ld(v, types, keys)
+    elif isinstance(node, list):
+        for v in node:
+            walk_ld(v, types, keys)
+
+
+def verify_seo(site, sitemap_urls, cfg, items_by_kind, lm):
+    """Contrôles des données structurées, des dates et de la cohérence SEO (erreurs = publication bloquée)."""
+    phones = set(cfg.get("telephones_confirmes", []) or [])
+    titles, descs = {}, {}
+    for url in sitemap_urls:
+        rel = "index.html" if url == B else url[len(B):] + ("index.html" if url.endswith("/") else "")
+        p = os.path.join(site, rel)
+        if not os.path.exists(p):
+            continue
+        text = rd(p)
+        sc = Scan(); sc.feed(text)
+        titles.setdefault(sc.title.strip(), []).append(url)
+        descs.setdefault(sc.meta.get("description", ""), []).append(url)
+        if not sc.ld:
+            fail(f"{rel} : aucune donnée structurée (JSON-LD)"); continue
+        types, keys = [], []
+        for blob in sc.ld:
+            try:
+                walk_ld(json.loads(blob), types, keys)
+            except Exception:
+                fail(f"{rel} : JSON-LD invalide")
+        for t in types:
+            if t not in sd.ALLOWED_TYPES:
+                fail(f"{rel} : type de données structurées non autorisé « {t} » (UNPECA reste une Organization)")
+        for k, v in keys:
+            if k == "telephone" and v not in phones:
+                fail(f"{rel} : numéro de téléphone non confirmé dans les données structurées")
+            if k in ("datePublished", "dateModified", "startDate", "endDate") and not sd.iso_date(v):
+                fail(f"{rel} : date invalide dans les données structurées ({k} = {v})")
+            if k == "dateModified" and str(v) > sd.today_utc():
+                fail(f"{rel} : dateModified dans le futur ({v})")
+        if "Event" in types and not any(k == "startDate" for k, _ in keys):
+            fail(f"{rel} : Event sans date de début")
+        if url == B:
+            orgs = [v for k, v in keys if k == "@id" and v == sd.ORG_ID]
+            if "Organization" not in types or not orgs:
+                fail("index.html : l'Organization UNPECA est absente des données structurées")
+        elif "BreadcrumbList" not in types:
+            fail(f"{rel} : fil d'Ariane absent des données structurées")
+    for t, us in titles.items():
+        if len(us) > 1:
+            WARNINGS.append(f"titre identique sur {len(us)} pages ({t[:50]}…) : {', '.join(u[len(B):] or '/' for u in us)}")
+    for d, us in descs.items():
+        if d and len(us) > 1:
+            WARNINGS.append(f"description identique sur {len(us)} pages : {', '.join(u[len(B):] or '/' for u in us)}")
+    # sitemap : dates valides, jamais dans le futur
+    sm = rd(os.path.join(site, "sitemap.xml"))
+    for d in re.findall(r"<lastmod>(.*?)</lastmod>", sm):
+        if not sd.iso_date(d) or d > sd.today_utc():
+            fail(f"sitemap.xml : date lastmod invalide ({d})")
+    if B + "sitemap.xml" not in rd(os.path.join(site, "robots.txt")):
+        fail("robots.txt : ligne Sitemap manquante ou incorrecte")
+    # dates saisies dans le tableau de bord
+    for it in items_by_kind.get("projets", []):
+        a, b = it.get("date_debut"), it.get("date_fin")
+        if a and not sd.iso_date(a):
+            WARNINGS.append(f"projet « {it.get('title_fr', '')[:40]} » : date de début illisible, ignorée")
+        elif a and b and (not sd.iso_date(b) or sd.iso_date(b) < sd.iso_date(a)):
+            WARNINGS.append(f"projet « {it.get('title_fr', '')[:40]} » : date de fin incohérente, ignorée")
+    # photos sans description saisie
+    nodesc = [it.get("title_fr", "") for k in ("projets", "actualites") for it in items_by_kind.get(k, [])
+              if it.get("body_fr") and it.get("image") and not (it.get("image_alt_fr") or it.get("image_alt_en"))]
+    if nodesc:
+        WARNINGS.append(f"{len(nodesc)} photo(s) sans description saisie (texte alternatif par défaut « Photo : titre ») : "
+                        + " ; ".join(t[:35] for t in nodesc[:6]) + (" …" if len(nodesc) > 6 else ""))
+    # security.txt : date d'expiration
+    sp = os.path.join(site, ".well-known", "security.txt")
+    if os.path.exists(sp):
+        m = re.search(r"^Expires:\s*(\d{4}-\d{2}-\d{2})", rd(sp), flags=re.M)
+        if m:
+            left = (datetime.date.fromisoformat(m.group(1)) - datetime.date.fromisoformat(sd.today_utc())).days
+            if left < 0:
+                fail("security.txt : date d'expiration dépassée")
+            elif left < 60:
+                WARNINGS.append(f"security.txt expire dans {left} jours : à renouveler (well-known/security.txt)")
+
+
 def tree_hash(root, subs):
     h = hashlib.sha256()
     for sub in subs:
@@ -450,6 +562,25 @@ def tree_hash(root, subs):
                 p = os.path.join(dp, f)
                 h.update(os.path.relpath(p, root).encode()); h.update(open(p, "rb").read())
     return h.hexdigest()
+
+
+def write_summary(ok, pages, urls, lm):
+    """Résumé lisible dans l'onglet Actions (si disponible)."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    L = ["## " + ("✅ Contrôles réussis" if ok else "❌ Contrôles échoués : rien n'a été publié"), "",
+         f"- Pages individuelles : **{len(pages)}**  \n- Adresses au sitemap : **{len(urls)}**"]
+    if lm.baseline:
+        L.append("- Suivi des dates : référence initiale enregistrée (aucune date attribuée)")
+    for key, why in lm.log:
+        L.append(f"- Date de modification enregistrée : `{key[len(B):] or '/'}` ({why})")
+    if WARNINGS:
+        L += ["", "### Avertissements (ne bloquent pas la publication)"] + [f"- {w}" for w in WARNINGS]
+    if ERRORS:
+        L += ["", "### Erreurs"] + [f"- {e}" for e in ERRORS]
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
 
 
 # ------------------------------------------------------------------ main
@@ -481,6 +612,8 @@ def main():
         d = os.path.join(OUT, KINDS[kind][0])
         if os.path.isdir(d):
             shutil.rmtree(d)
+    if os.path.exists(os.path.join(OUT, "content", "lastmod.json")):   # fichier de suivi : non publié
+        os.remove(os.path.join(OUT, "content", "lastmod.json"))
     wr(os.path.join(OUT, ".nojekyll"), "")
     if os.path.exists("well-known/security.txt"):
         os.makedirs(os.path.join(OUT, ".well-known"), exist_ok=True)
@@ -497,11 +630,19 @@ def main():
     bs.main(OUT)
     os.chdir(ROOT)
 
+    # --- suivi des dates de modification (empreintes de contenu)
+    reglages = json.load(open("content/reglages.json", encoding="utf-8")) if os.path.exists("content/reglages.json") else {}
+    lm = sd.Lastmod("content/lastmod.json", sd.today_utc())
+    for path, _ in SITEMAP_ORDER:
+        lm.update(B + path, sd.page_fingerprint(rd(os.path.join(OUT, path or "index.html"))))
+    for (kind, i), slug in sorted(assigned.items()):
+        lm.update(f"{B}{KINDS[kind][0]}/{slug}/", sd.item_fingerprint(ROOT, items_by_kind[kind][i]))
+
     # --- pages individuelles
     shell = build_page_shell(OUT)
     pages = []
     for kind in ("projets", "actualites"):
-        pages += build_individual_pages(OUT, kind, items_by_kind[kind], assigned, shell)
+        pages += build_individual_pages(OUT, kind, items_by_kind[kind], assigned, shell, lm, cfg)
     # /projets/ et /actualites/ : renvoient vers la rubrique (pas indexées, absentes du sitemap)
     for kind in KINDS:
         folder, section_page = KINDS[kind][0], KINDS[kind][1]
@@ -512,14 +653,22 @@ def main():
            f'<body><p><a href="/{section_page}">{esc(KINDS[kind][2][0])}</a></p></body></html>\n')
     for n in ("partenaires", "documents"):
         set_robots(OUT, n, n in noindex)
-    urls = write_sitemap(OUT, noindex, pages)
+    inject_main_jsonld(OUT, cfg, reglages, lm, set(noindex))
+    urls = write_sitemap(OUT, noindex, pages, lm)
 
     ok = verify(OUT, urls, pages, noindex, old_copy, registry, items_by_kind, assigned)
     # les données d'origine ne doivent jamais avoir été touchées
     for n in ("actualites", "projets", "galerie", "equipe", "partenaires", "documents"):
         if os.path.exists(f"content/{n}.json") and rd(f"content/{n}.json") != rd(os.path.join(OUT, "content", f"{n}.json")):
             fail(f"content/{n}.json altéré dans _site")
+    verify_seo(OUT, urls, cfg, items_by_kind, lm)
     ok = not ERRORS
+    if ok:
+        if lm.save():
+            print("content/lastmod.json " + ("créé (référence initiale : empreintes seules, aucune date)" if lm.baseline else "mis à jour."))
+        for key, why in lm.log:
+            print(f"  date de modification enregistrée : {key[len(B):] or '/'} ({why})")
+    write_summary(ok, pages, urls, lm)
     for w in WARNINGS:
         print("AVERTISSEMENT :", w)
     print(f"Pages individuelles : {len(pages)} | URL au sitemap : {len(urls)} | contrôles : {'RÉUSSIS' if ok else 'ÉCHEC'}")

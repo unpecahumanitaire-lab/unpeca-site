@@ -53,6 +53,8 @@ collections:
               - { label: Titre (anglais), name: title_en, widget: string, required: false }
               - { label: Lieu, name: location, widget: string, required: false }
               - { label: Période, name: period, widget: string, required: false, hint: "Ex. : Août 2021" }
+              - { label: Date de début (facultatif), name: date_debut, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "À remplir seulement pour une activité à date précise : permet à Google de la reconnaître comme événement. Laisser vide si la date n'est pas exacte (ex. : Ramadan, depuis juin 2025)." }
+              - { label: Date de fin (facultatif), name: date_fin, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Seulement si l'activité dure plusieurs jours." }
               - { label: Résumé court (français), name: description_fr, widget: text }
               - { label: Résumé court (anglais), name: description_en, widget: text, required: false }
               - { label: Texte complet (français), name: body_fr, widget: text, required: false, hint: "Facultatif. Un paragraphe par ligne." }

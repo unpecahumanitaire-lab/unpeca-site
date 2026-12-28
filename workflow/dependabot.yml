@@ -1,0 +1,9 @@
+# Facultatif. À placer dans .github/dependabot.yml : GitHub proposera (onglet « Pull requests »)
+# une mise à jour des outils utilisés par la publication automatique (actions/checkout, etc.),
+# environ une fois par mois. Rien n'est appliqué sans votre accord ; vous pouvez ignorer ces propositions.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

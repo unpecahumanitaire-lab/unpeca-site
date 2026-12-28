@@ -70,3 +70,36 @@ Le site public n'est pas modifié tant que la construction n'a pas réussi.
 | `well-known/security.txt` | Publié sur `/.well-known/security.txt` |
 
 Test en local : `pip install Pillow` puis `python3 tools/build_site.py` ; le site assemblé est dans `_site/`.
+
+---
+
+## Lot 3 – A : données structurées, dates et contrôles
+
+### Données structurées (JSON-LD)
+Le code lisible par Google est **généré automatiquement** à chaque publication (`tools/seo_data.py`) ; il ne se modifie pas à la main dans les pages.
+- **Accueil** : l'association (`Organization` — jamais « NGO »), le site (`WebSite`) et la page. L'association est présentée comme *association humanitaire et sociale* ; adresse, e-mail, slogan et lien Facebook y figurent.
+- **Autres pages principales** : `AboutPage`, `ContactPage`, `CollectionPage`, `ImageGallery` ou `WebPage` + fil d'Ariane.
+- **Actualités** : `NewsArticle` avec leur vraie date de publication.
+- **Projets** : `WebPage`. Un projet devient aussi un `Event` **uniquement** si une *Date de début* exacte est saisie dans le tableau de bord (champ facultatif ; laisser vide pour « Ramadan 2026 », « Depuis juin 2025 », etc.).
+- Les légendes de photos ne sont pas reprises dans ces données.
+
+**Téléphones** : aucun numéro n'est publié dans les données structurées tant qu'il n'est pas confirmé. Pour en autoriser un, ajoutez-le dans `tools/site-config.json`, clé `telephones_confirmes` (ex. `["+22300000000"]`). Toute autre présence d'un numéro bloque la publication.
+
+**Réseaux sociaux** : les liens saisis dans *Réglages* du tableau de bord (Facebook, YouTube, LinkedIn, Instagram) sont repris automatiquement ; un compte non officiel ne doit donc jamais y être saisi.
+
+### Dates de modification du sitemap (`content/lastmod.json`)
+- Le workflow calcule une empreinte du contenu de chaque page. Le fichier `content/lastmod.json` (géré automatiquement, ne pas modifier) garde ces empreintes.
+- **Première exécution** : seules les empreintes sont enregistrées, **aucune date**. Le sitemap n'a donc pas de `<lastmod>` au départ.
+- Ensuite, une page reçoit la **date du jour** uniquement si son contenu a réellement changé (ou si elle est nouvelle). Une page inchangée garde sa date.
+- Un changement de mise en page ou de code qui ne touche pas au texte ou aux photos ne change aucune date.
+
+### Contrôles supplémentaires (publication bloquée en cas d'erreur)
+JSON-LD valide et conforme (types autorisés, pas de téléphone non confirmé, dates valides) ; Organization présente sur l'accueil ; fil d'Ariane sur chaque page ; dates du sitemap valides et jamais dans le futur ; ligne `Sitemap` dans `robots.txt` ; `security.txt` non expiré.
+**Avertissements** (visibles dans le résumé de l'exécution, sans bloquer) : titres ou descriptions en double, photos sans description saisie, dates de projet illisibles, `security.txt` bientôt expiré (moins de 60 jours).
+
+### Résumé et contrôle en ligne
+- Chaque exécution affiche un **résumé** en bas de sa page (onglet Actions → l'exécution).
+- Après la publication, une tâche « Vérifier le site en ligne » contrôle l'accueil, le sitemap, `robots.txt` et `security.txt`. Si elle échoue, le site est déjà publié : GitHub envoie un e-mail d'alerte, il suffit de vérifier le site.
+
+### Retour arrière
+Inchangé : Actions → choisir une exécution réussie précédente → *Re-run all jobs*. Pour les fichiers : restaurer depuis les sauvegardes `sauvegarde-avant-lotA-*`.
