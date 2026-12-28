@@ -1,0 +1,113 @@
+{
+  "_note": "Suivi automatique des dates de modification (sitemap.xml). Fichier géré par GitHub Actions : ne pas modifier à la main. Une date n'est enregistrée qu'après une modification réelle du contenu.",
+  "pages": {
+    "https://unpecamali.org/": {
+      "hash": "42b11dc9182b8c13",
+      "lastmod": null
+    },
+    "https://unpecamali.org/a-propos.html": {
+      "hash": "81598ff1ce016548",
+      "lastmod": null
+    },
+    "https://unpecamali.org/actualites.html": {
+      "hash": "bc84108f404956cf",
+      "lastmod": null
+    },
+    "https://unpecamali.org/actualites/maracana-lumieres-ramadan-2e-edition/": {
+      "hash": "a72826a7f33aa18f",
+      "lastmod": null
+    },
+    "https://unpecamali.org/actualites/ramadan-2027-appel-solidarite-familles/": {
+      "hash": "e956c024cd316078",
+      "lastmod": null
+    },
+    "https://unpecamali.org/agir.html": {
+      "hash": "bd40a969353788f6",
+      "lastmod": null
+    },
+    "https://unpecamali.org/confidentialite.html": {
+      "hash": "45095b0dc175e3f2",
+      "lastmod": null
+    },
+    "https://unpecamali.org/contact.html": {
+      "hash": "70273e9d1c9db5ad",
+      "lastmod": null
+    },
+    "https://unpecamali.org/documents.html": {
+      "hash": "b419eb1f997251eb",
+      "lastmod": null
+    },
+    "https://unpecamali.org/engagements.html": {
+      "hash": "2a8b225650e6a530",
+      "lastmod": null
+    },
+    "https://unpecamali.org/galerie.html": {
+      "hash": "1f55e1b056fb6409",
+      "lastmod": null
+    },
+    "https://unpecamali.org/mentions-legales.html": {
+      "hash": "99bb10c83a622d50",
+      "lastmod": null
+    },
+    "https://unpecamali.org/partenaires.html": {
+      "hash": "09b26140b9c5d301",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets.html": {
+      "hash": "e318072bcba3ab8e",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/accueil-accompagnement-personnes-deplacees-internes/": {
+      "hash": "40cfc5d93607e4b1",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/action-jeunesse-paix/": {
+      "hash": "c6faaaa1b1882fcd",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/campagne-communautaire-voix-paix/": {
+      "hash": "1b62261053a1d94e",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/cohesion-sociale-non-violence-ecole/": {
+      "hash": "e7e1518a5d7cbfa3",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/consultation-medicale-gratuite-don-medicaments/": {
+      "hash": "91d50b6e487b639c",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/foot-grandir-paix-2e-edition/": {
+      "hash": "64535752ae2665bc",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/foot-grandir-paix/": {
+      "hash": "1b799b468ea1c682",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/journee-citoyenne-reboisement-assainissement/": {
+      "hash": "cba0b47663d5bedc",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/journee-sante-tous-collecte-sang/": {
+      "hash": "44dda950b2f486af",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/lancement-livre-murmures-nocturnes/": {
+      "hash": "5345301680adfe47",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/maracana-lumieres-ramadan-2026/": {
+      "hash": "40bc229d3b18cc49",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/peace-connect-forum-mondial-artisans/": {
+      "hash": "5eee507ceb63fe0e",
+      "lastmod": null
+    },
+    "https://unpecamali.org/projets/solidarite-ramadan-2026/": {
+      "hash": "aaa2197ffb99e15c",
+      "lastmod": null
+    }
+  }
+}
