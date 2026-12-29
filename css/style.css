@@ -13,6 +13,7 @@
   --red:#D9202B;
   --green:#A5D04E;
   --blue:#4A7FC1;
+  --blue-text:#2C5A98;
   --purple:#8E1F74;
   --radius:14px;
   --shadow:0 6px 24px rgba(20,33,63,.10);
@@ -33,7 +34,7 @@ h2{font-size:clamp(1.55rem,3.2vw,2.2rem)}
 h3{font-size:1.25rem}
 p{margin:0 0 1em}
 .lead{font-size:1.2rem;color:var(--muted);max-width:62ch}
-.eyebrow{display:inline-block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--blue);margin-bottom:.8rem}
+.eyebrow{display:inline-block;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--blue-text);margin-bottom:.8rem}
 .skip{position:absolute;left:-999px;top:0;background:var(--navy);color:#fff;padding:10px 16px;z-index:100}
 .skip:focus{left:10px;top:10px}
 
@@ -65,8 +66,8 @@ nav.main a[aria-current="page"]{color:var(--navy);background:var(--navy-soft)}
 .btn:hover{background:var(--navy-dark);color:#fff;transform:translateY(-1px)}
 .btn.ghost{background:transparent;color:var(--navy)}
 .btn.ghost:hover{background:var(--navy-soft);color:var(--navy)}
-.btn.wa{background:#1FA855;border-color:#1FA855}
-.btn.wa:hover{background:#178a45}
+.btn.wa{background:#15803D;border-color:#15803D}
+.btn.wa:hover{background:#166534}
 .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:1.4rem}
 
 /* hero */
@@ -124,7 +125,7 @@ section.alt{background:var(--paper)}
 .news-card .body{padding:20px 22px 24px}
 .news-card time{font-size:.85rem;color:var(--muted);font-weight:600}
 .news-card h3{margin:.3em 0 .4em}
-.news-card details summary{cursor:pointer;color:var(--blue);font-weight:700;margin-top:6px}
+.news-card details summary{cursor:pointer;color:var(--blue-text);font-weight:700;margin-top:6px}
 
 /* galerie */
 .gallery{columns:3 260px;column-gap:16px}
@@ -141,7 +142,7 @@ section.alt{background:var(--paper)}
 /* équipe, partenaires, documents */
 .person{text-align:center}
 .person .avatar{width:120px;height:120px;border-radius:50%;margin:0 auto 14px;background:var(--navy-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--navy);font-family:var(--font-display);font-size:2.2rem;font-weight:700}
-.person .role{color:var(--blue);font-weight:700;font-size:.92rem;margin-bottom:.5em}
+.person .role{color:var(--blue-text);font-weight:700;font-size:.92rem;margin-bottom:.5em}
 .partner{display:flex;align-items:center;justify-content:center;min-height:110px;text-align:center;font-weight:700;color:var(--navy)}
 .partner img{max-height:70px;width:auto}
 .doc{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -228,7 +229,7 @@ nav.main a.cta-btn:hover,nav.main a.cta-btn[aria-current="page"]{background:var(
 .subnav a{padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;font-weight:700;color:var(--navy)}
 .subnav a[aria-current="page"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .facts.dl li{flex-direction:column;gap:2px;justify-content:flex-start}
-.facts.dl li b{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.facts.dl li b{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-text)}
 .prose{max-width:780px}
 .prose h2{margin-top:1.6em;font-size:1.5rem}
 .prose h2:first-child{margin-top:0}
@@ -363,7 +364,7 @@ picture{display:contents}
 .news-card.pinned .thumb.logo img.cover{top:22px;left:26px;width:calc(100% - 52px);height:calc(100% - 44px);object-fit:contain}
 
 /* Lot 2 phase 2 : lien des cartes, fil d'Ariane et pages individuelles */
-.news-card .more-link{display:inline-block;margin-top:10px;font-size:.92rem;font-weight:700;color:var(--blue);text-decoration:none}
+.news-card .more-link{display:inline-block;margin-top:10px;font-size:.92rem;font-weight:700;color:var(--blue-text);text-decoration:none}
 .news-card .more-link:hover,.news-card .more-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .breadcrumb{margin:0 0 1.1rem;font-size:.9rem}
 .breadcrumb ol{display:flex;flex-wrap:wrap;gap:4px 8px;list-style:none;margin:0;padding:0;color:#cfd7ea}
@@ -378,5 +379,5 @@ picture{display:contents}
 .related{margin-top:3rem;max-width:860px}
 .related h2{font-size:1.3rem}
 .related ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.related a{font-weight:700;color:var(--blue);text-decoration:none}
+.related a{font-weight:700;color:var(--blue-text);text-decoration:none}
 .related a:hover{text-decoration:underline;text-underline-offset:3px}
