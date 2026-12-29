@@ -45,7 +45,17 @@ jobs:
       - name: Installer Pillow (images)
         run: python -m pip install --disable-pip-version-check "Pillow>=10,<13"
 
+      - name: Récupérer le cache des images (versions WebP déjà fabriquées)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/unpeca-imgcache
+          key: img-v1-${{ hashFiles('assets/uploads/*') }}
+          restore-keys: |
+            img-v1-
+
       - name: Construire le site et lancer les contrôles
+        env:
+          IMG_CACHE: ${{ runner.temp }}/unpeca-imgcache
         run: python tools/build_site.py
 
       - name: Vérifier qu'aucune donnée existante n'a été modifiée
