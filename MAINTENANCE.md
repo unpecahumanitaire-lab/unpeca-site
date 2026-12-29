@@ -103,3 +103,17 @@ JSON-LD valide et conforme (types autorisés, pas de téléphone non confirmé, 
 
 ### Retour arrière
 Inchangé : Actions → choisir une exécution réussie précédente → *Re-run all jobs*. Pour les fichiers : restaurer depuis les sauvegardes `sauvegarde-avant-lotA-*`.
+
+## Lot B — Images, légendes et performance
+
+**Tableau de bord (projets et actualités)** : deux types de textes, clairement séparés.
+- *Texte alternatif de la photo* (français / anglais) : **non affiché**. Lu par Google et par les lecteurs d'écran. Champs `image_alt_fr` / `image_alt_en` (inchangés). Texte anglais vide : « Photo: titre anglais » est utilisé.
+- *Légende visible sous la photo* (français / anglais) : **affichée** sous la photo de la page complète (`image_caption_fr` / `image_caption_en`). Vide = aucune légende. Légende anglaise vide = la légende française s'affiche (balisée `lang="fr"`). Les légendes n'apparaissent pas sur les cartes ni dans les données structurées.
+
+**Images** : les photos d'origine (`assets/uploads/`) et les logos d'origine ne sont jamais modifiés. À chaque publication, le site fabrique des versions WebP de 480, 800, 1000 et (pages complètes) 1400 px, jamais agrandies ; le navigateur choisit la plus adaptée à l'écran. Logos : `assets/logo-header.png` (en-tête/pied de page) et `assets/logo-hero.webp` (accueil) sont des copies allégées ; `logo-web.png` et `logo-hero.png` restent en place (JSON-LD, secours).
+
+**Cache** : les WebP déjà fabriqués sont mémorisés par GitHub Actions (étape « Récupérer le cache des images »). Une publication sans nouvelle photo ne reconvertit rien. En cas de doute : onglet Actions → Caches → supprimer « img-v1-… » (le prochain passage recrée tout, sans risque).
+
+**Erreurs de conversion** : si une photo ne peut pas être convertie, la publication continue avec la photo d'origine, mais l'erreur est signalée : annotation jaune « Conversion d'image échouée » dans l'exécution, et section « ⚠️ Erreurs de conversion d'images » dans le résumé du job.
+
+**Retour arrière** : (1) onglet Actions → ouvrir une exécution verte antérieure au Lot B → *Re-run all jobs* ; ou (2) restaurer les sauvegardes `sauvegarde-avant-lotB-*.zip`. Aucun contenu (`content/*.json`) n'est modifié par le Lot B.

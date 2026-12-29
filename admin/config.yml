@@ -35,8 +35,10 @@ collections:
               - { label: Texte complet (français), name: body_fr, widget: text, required: false, hint: "Facultatif. Un paragraphe par ligne." }
               - { label: Texte complet (anglais), name: body_en, widget: text, required: false }
               - { label: Photo, name: image, widget: image, required: false }
-              - { label: Description de la photo (français), name: image_alt_fr, widget: string, required: false, hint: "Facultatif. Décrit ce que montre la photo, pour Google et les lecteurs d'écran. Ex. : Des bénévoles distribuent des vivres." }
-              - { label: Description de la photo (anglais), name: image_alt_en, widget: string, required: false }
+              - { label: "Texte alternatif de la photo (français) — non affiché", name: image_alt_fr, widget: string, required: false, hint: "Facultatif. N'apparaît PAS sur la page : lu par Google et par les lecteurs d'écran (personnes malvoyantes). Décrit ce que montre la photo. Ex. : Des bénévoles distribuent des vivres." }
+              - { label: "Texte alternatif de la photo (anglais) — non affiché", name: image_alt_en, widget: string, required: false, hint: "Facultatif. Même rôle, pour la version anglaise. Vide : un texte automatique est utilisé." }
+              - { label: "Légende visible sous la photo (français)", name: image_caption_fr, widget: string, required: false, hint: "Facultatif. Phrase AFFICHÉE sous la photo, sur la page complète de la publication. Ex. : Distribution de vivres à Kalaban-Coro, mars 2026." }
+              - { label: "Légende visible sous la photo (anglais)", name: image_caption_en, widget: string, required: false, hint: "Facultatif. Vide : la légende française est affichée." }
               - { label: Épingler en première position, name: pinned, widget: boolean, default: false, required: false, hint: "Garde cette carte tout en haut, avant les autres actualités." }
 
       # ------------------------------------------------------------ PROJETS
@@ -60,8 +62,10 @@ collections:
               - { label: Texte complet (français), name: body_fr, widget: text, required: false, hint: "Facultatif. Un paragraphe par ligne." }
               - { label: Texte complet (anglais), name: body_en, widget: text, required: false }
               - { label: Photo principale, name: image, widget: image, required: false }
-              - { label: Description de la photo (français), name: image_alt_fr, widget: string, required: false, hint: "Facultatif. Décrit ce que montre la photo, pour Google et les lecteurs d'écran." }
-              - { label: Description de la photo (anglais), name: image_alt_en, widget: string, required: false }
+              - { label: "Texte alternatif de la photo (français) — non affiché", name: image_alt_fr, widget: string, required: false, hint: "Facultatif. N'apparaît PAS sur la page : lu par Google et par les lecteurs d'écran (personnes malvoyantes). Décrit ce que montre la photo. Ex. : Des bénévoles distribuent des vivres." }
+              - { label: "Texte alternatif de la photo (anglais) — non affiché", name: image_alt_en, widget: string, required: false, hint: "Facultatif. Même rôle, pour la version anglaise. Vide : un texte automatique est utilisé." }
+              - { label: "Légende visible sous la photo (français)", name: image_caption_fr, widget: string, required: false, hint: "Facultatif. Phrase AFFICHÉE sous la photo, sur la page complète de la publication. Ex. : Distribution de vivres à Kalaban-Coro, mars 2026." }
+              - { label: "Légende visible sous la photo (anglais)", name: image_caption_en, widget: string, required: false, hint: "Facultatif. Vide : la légende française est affichée." }
 
       # ------------------------------------------------------------ GALERIE
       - name: galerie

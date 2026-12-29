@@ -74,27 +74,101 @@ def dims(path):
     return _dims[path]
 
 
+# ---- variantes WebP ------------------------------------------------------------
+VARIANT_WIDTHS = (480, 800, 1400)   # + la version « de base » (≤ 1000 px) déjà publiée
+CACHE_DIR = os.environ.get("IMG_CACHE", "")   # dossier de cache (hors dépôt) ; vide = pas de cache
+SIZES_CARD = "(max-width: 700px) calc(100vw - 42px), 360px"
+SIZES_FIG = "(max-width: 900px) calc(100vw - 42px), 860px"
+CONV_ERRORS = []                    # [(photo, largeur, message)] : signalées dans GitHub Actions
+STATS = {"generees": 0, "cache": 0, "existantes": 0}
+_sha = {}
+_done = {}
+
+
+def _digest(path):
+    if path not in _sha:
+        import hashlib
+        with open(path, "rb") as f:
+            _sha[path] = hashlib.sha1(f.read()).hexdigest()[:12]
+    return _sha[path]
+
+
+def _make(path, out, width):
+    """Crée `out` (WebP, largeur `width`, jamais agrandie) à partir de `path`, avec cache disque.
+    Renvoie True si le fichier existe ensuite ; en cas d'erreur, l'enregistre dans CONV_ERRORS."""
+    if out in _done:
+        return _done[out]
+    _done[out] = ok = _make1(path, out, width)
+    return ok
+
+
+def _make1(path, out, width):
+    if os.path.exists(out):
+        STATS["existantes"] += 1
+        return True
+    try:
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        cached = os.path.join(CACHE_DIR, f"{_digest(path)}-{width}-q{WEBP_QUALITY}.webp") if CACHE_DIR else ""
+        if cached and os.path.exists(cached) and os.path.getsize(cached) > 0:
+            import shutil
+            shutil.copyfile(cached, out)
+            STATS["cache"] += 1
+            return True
+        with Image.open(path) as im:
+            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+            if im.width > width:
+                im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+            tmp = out + ".tmp"
+            im.save(tmp, "WEBP", quality=WEBP_QUALITY, method=6)
+        if os.path.getsize(tmp) == 0:
+            raise ValueError("fichier WebP vide")
+        os.replace(tmp, out)
+        STATS["generees"] += 1
+        if cached:
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            import shutil
+            shutil.copyfile(out, cached)
+        return True
+    except Exception as e:   # la publication continue avec la version de secours
+        CONV_ERRORS.append((path, width, f"{type(e).__name__}: {e}"))
+        for f in (out + ".tmp",):
+            if os.path.exists(f):
+                os.remove(f)
+        return False
+
+
 def webp_for(path):
-    """Crée (si besoin) la version WebP d'une photo de assets/uploads ; renvoie son chemin."""
+    """Version WebP « de base » (≤ 1000 px) d'une photo de assets/uploads ; None si impossible
+    (l'image d'origine sert alors de version de secours)."""
     if Image is None or not path.startswith("assets/uploads/") or "/webp/" in path:
         return None
     stem, ext = os.path.splitext(os.path.basename(path))
     if ext.lower() not in (".jpg", ".jpeg", ".png") or not os.path.exists(path):
         return None
     out = f"{WEBP_DIR}/{stem}.webp"
-    if not os.path.exists(out):
-        os.makedirs(WEBP_DIR, exist_ok=True)
-        with Image.open(path) as im:
-            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
-            if im.width > WEBP_MAX:
-                im = im.resize((WEBP_MAX, round(im.height * WEBP_MAX / im.width)), Image.LANCZOS)
-            im.save(out, "WEBP", quality=WEBP_QUALITY, method=6)
-    return out
+    return out if _make(path, out, WEBP_MAX) else None
 
 
-def picture(src, alt_fr, alt_en, cls="", lazy=True, with_dims=True, extra=""):
+def variants(path, max_w=1000):
+    """Liste [(chemin, largeur)] des WebP disponibles pour une photo, par largeur croissante."""
+    base = webp_for(path)
+    if not base:
+        return []
+    d = dims(base)
+    res = [(base, d[0] if d else WEBP_MAX)]
+    ow = (dims(path) or (0, 0))[0]
+    stem = os.path.splitext(os.path.basename(path))[0]
+    for w in VARIANT_WIDTHS:
+        if w >= ow or (w > WEBP_MAX and w > max_w) or w == res[0][1]:
+            continue
+        out = f"{WEBP_DIR}/{stem}-{w}w.webp"
+        if _make(path, out, w):
+            res.append((out, w))
+    return sorted(res, key=lambda t: t[1])
+
+
+def picture(src, alt_fr, alt_en, cls="", lazy=True, with_dims=True, extra="", sizes=None, max_w=1000):
     d = dims(src) if with_dims and os.path.exists(src) else None
-    wp = webp_for(src)
     attrs = (f'src="{esc(src)}" alt="{esc(alt_fr)}" data-alt-fr="{esc(alt_fr)}" data-alt-en="{esc(alt_en)}"')
     if cls:
         attrs = f'class="{cls}" ' + attrs
@@ -102,6 +176,13 @@ def picture(src, alt_fr, alt_en, cls="", lazy=True, with_dims=True, extra=""):
         attrs += f' width="{d[0]}" height="{d[1]}"'
     attrs += (' loading="lazy"' if lazy else "") + ' decoding="async"' + extra
     img = f"<img {attrs}>"
+    if sizes:
+        vs = variants(src, max_w)
+        if vs:
+            srcset = ", ".join(f"{esc(p)} {w}w" for p, w in vs)
+            return f'<picture><source type="image/webp" srcset="{srcset}" sizes="{esc(sizes)}">{img}</picture>'
+        return img
+    wp = webp_for(src)
     if wp:
         return f'<picture><source type="image/webp" srcset="{esc(wp)}">{img}</picture>'
     return img
@@ -135,11 +216,27 @@ def more_link(kind, it):
             f'<span class="en">View the full page →</span></a>')
 
 
+def caption_html(it):
+    """<figcaption> visible (pages individuelles) ; vide si aucune légende saisie.
+    Sans légende anglaise : la légende française est affichée et marquée lang="fr"."""
+    fr, en = (it.get("image_caption_fr") or "").strip(), (it.get("image_caption_en") or "").strip()
+    if not (fr or en):
+        return ""
+    fr_txt = fr or en
+    en_part = f'<span class="en">{esc(en)}</span>' if en else f'<span class="en" lang="fr">{esc(fr_txt)}</span>'
+    fr_part = f'<span class="fr">{esc(fr_txt)}</span>' if fr else f'<span class="fr" lang="en">{esc(fr_txt)}</span>'
+    return f"<figcaption>{fr_part}{en_part}</figcaption>"
+
+
 def alt_for(it, kind, banner, logo):
     t_fr, t_en = it.get("title_fr", ""), it.get("title_en") or it.get("title_fr", "")
     if it.get("image_alt_fr") or it.get("image_alt_en"):
         fr = it.get("image_alt_fr") or it.get("image_alt_en")
-        return fr, it.get("image_alt_en") or fr
+        if it.get("image_alt_en"):
+            return fr, it["image_alt_en"]
+        if it.get("image_alt_fr") and not logo and not banner:
+            return fr, f"Photo: {t_en}"     # pas de description anglaise saisie : jamais de français sous l'interface anglaise
+        return fr, fr
     if logo:
         return "Logo complet de l'UNPECA", "Full UNPECA logo"
     if banner:
@@ -160,7 +257,7 @@ def thumb_html(it, eager):
     if banner and d:
         style = f' style="aspect-ratio: {d[0]} / {d[1]};"'
     fr, en = alt_for(it, "", banner, logo)
-    pic = picture(img, fr, en, cls="cover", lazy=not eager)
+    pic = picture(img, fr, en, cls="cover", lazy=not eager, sizes=SIZES_CARD)
     return f'<div class="{cls}"{style}>{pic}</div>'
 
 
@@ -216,7 +313,7 @@ def projects_html(items):
         img = safe_url(p.get("image"))
         if img:
             fr, en = alt_for(p, "", False, False)
-            th = f'<div class="thumb">{picture(img, fr, en, cls="cover", lazy=n > 0)}</div>'
+            th = f'<div class="thumb">{picture(img, fr, en, cls="cover", lazy=n > 0, sizes=SIZES_CARD)}</div>'
         else:
             th = f'<div class="thumb"><img class="ph" src="{EMBLEM}" alt=""></div>'
         out.append(f'<article class="card news-card{" wide" if len(items) == 1 else ""}">{th}<div class="body">{body}</div></article>')
@@ -232,7 +329,7 @@ def gallery_html(photos):
         fr = p.get("caption_fr") or ""
         en = p.get("caption_en") or fr
         cap = f'<figcaption>{bi(p.get("caption_fr"), p.get("caption_en"))}</figcaption>' if (fr or p.get("caption_en")) else ""
-        out.append(f'<figure>{picture(src, fr, en)}{cap}</figure>')
+        out.append(f'<figure>{picture(src, fr, en, sizes=SIZES_CARD)}{cap}</figure>')
     return "".join(out)
 
 

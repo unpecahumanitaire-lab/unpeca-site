@@ -122,7 +122,12 @@
     return h("img", { "class": "cover", src: src, alt: altFr, "data-alt-fr": altFr, "data-alt-en": altEn, loading: "lazy", decoding: "async" });
   }
   function altOf(it, banner, logo) {
-    if (it.image_alt_fr || it.image_alt_en) { var f = it.image_alt_fr || it.image_alt_en; return [f, it.image_alt_en || f]; }
+    if (it.image_alt_fr || it.image_alt_en) {
+      var f = it.image_alt_fr || it.image_alt_en;
+      if (it.image_alt_en) return [f, it.image_alt_en];
+      if (it.image_alt_fr && !banner && !logo) return [f, "Photo: " + (it.title_en || it.title_fr || "")];
+      return [f, f];
+    }
     var tf = it.title_fr || "", te = it.title_en || tf;
     if (logo) return ["Logo complet de l'UNPECA", "Full UNPECA logo"];
     if (banner) return ["Bannière : " + tf, "Banner: " + te];

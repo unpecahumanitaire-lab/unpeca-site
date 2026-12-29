@@ -263,7 +263,10 @@ def build_individual_pages(site, kind, items, assigned, shell, lm, cfg):
         meta += "</div>"
         figure = ""
         if img:
-            figure = f'<figure class="article-fig">{bs.picture(img, alt_fr, alt_en, cls="", lazy=False)}</figure>'.replace('src="assets', 'src="/assets').replace('srcset="assets', 'srcset="/assets')
+            pic = bs.picture(img, alt_fr, alt_en, cls="", lazy=False, sizes=bs.SIZES_FIG, max_w=1400,
+                             extra=' fetchpriority="high"')
+            pic = pic.replace('src="assets', 'src="/assets').replace('srcset="assets', 'srcset="/assets').replace(', assets/', ', /assets/')
+            figure = f'<figure class="article-fig">{pic}{bs.caption_html(it)}</figure>'
         body_fr = bs.paragraphs(it.get("body_fr"))
         body_en = bs.paragraphs(it.get("body_en") or it.get("body_fr"))
         others = [(j, o, s) for j, o, s in entries if s != slug]
@@ -575,6 +578,11 @@ def write_summary(ok, pages, urls, lm):
         L.append("- Suivi des dates : référence initiale enregistrée (aucune date attribuée)")
     for key, why in lm.log:
         L.append(f"- Date de modification enregistrée : `{key[len(B):] or '/'}` ({why})")
+    L += ["", f"- Images WebP : **{bs.STATS['generees']}** générée(s), **{bs.STATS['cache']}** reprise(s) du cache, "
+          f"{bs.STATS['existantes']} déjà présente(s)"]
+    if bs.CONV_ERRORS:
+        L += ["", "### ⚠️ Erreurs de conversion d'images (une version de secours est utilisée ; le site est bien publié)"]
+        L += [f"- `{ph}` (largeur {w}px) : {m}" for ph, w, m in bs.CONV_ERRORS]
     if WARNINGS:
         L += ["", "### Avertissements (ne bloquent pas la publication)"] + [f"- {w}" for w in WARNINGS]
     if ERRORS:
@@ -641,8 +649,12 @@ def main():
     # --- pages individuelles
     shell = build_page_shell(OUT)
     pages = []
-    for kind in ("projets", "actualites"):
-        pages += build_individual_pages(OUT, kind, items_by_kind[kind], assigned, shell, lm, cfg)
+    os.chdir(OUT)   # les versions WebP sont fabriquées dans _site (jamais dans le dépôt)
+    try:
+        for kind in ("projets", "actualites"):
+            pages += build_individual_pages(OUT, kind, items_by_kind[kind], assigned, shell, lm, cfg)
+    finally:
+        os.chdir(ROOT)
     # /projets/ et /actualites/ : renvoient vers la rubrique (pas indexées, absentes du sitemap)
     for kind in KINDS:
         folder, section_page = KINDS[kind][0], KINDS[kind][1]
@@ -669,8 +681,14 @@ def main():
         for key, why in lm.log:
             print(f"  date de modification enregistrée : {key[len(B):] or '/'} ({why})")
     write_summary(ok, pages, urls, lm)
+    gha = bool(os.environ.get("GITHUB_ACTIONS"))
     for w in WARNINGS:
-        print("AVERTISSEMENT :", w)
+        print(("::warning title=Avertissement du site::" + w) if gha else "AVERTISSEMENT : " + w)
+    for photo, width, msg in bs.CONV_ERRORS:
+        m = f"Conversion WebP impossible : {photo} (largeur {width}px) : {msg}. Version de secours utilisée, la publication continue."
+        print(("::warning title=Conversion d'image échouée::" + m) if gha else "AVERTISSEMENT : " + m)
+    print(f"Images WebP : {bs.STATS['generees']} générée(s), {bs.STATS['cache']} reprise(s) du cache, "
+          f"{bs.STATS['existantes']} déjà présente(s), {len(bs.CONV_ERRORS)} erreur(s) de conversion.")
     print(f"Pages individuelles : {len(pages)} | URL au sitemap : {len(urls)} | contrôles : {'RÉUSSIS' if ok else 'ÉCHEC'}")
     for p in pages:
         print("  ", p["url"])

@@ -80,6 +80,7 @@ nav.main a[aria-current="page"]{color:var(--navy);background:var(--navy-soft)}
 .hero h1 span.accent{color:var(--purple)}
 .hero-art{display:flex;justify-content:center}
 .hero-art img{height:auto}
+.hero-art picture{display:contents}
 @keyframes float{50%{transform:translateY(-8px) rotate(1.5deg)}}
 @media (prefers-reduced-motion:reduce){.hero-art img{animation:none}html{scroll-behavior:auto}}
 .colorbar{height:6px;background:linear-gradient(90deg,var(--yellow) 0 14%,var(--orange) 14% 28%,var(--red) 28% 42%,var(--purple) 42% 56%,var(--blue) 56% 70%,var(--green) 70% 84%,var(--navy) 84% 100%)}
@@ -372,6 +373,7 @@ picture{display:contents}
 .article{display:grid;gap:1.3rem;max-width:860px}
 .article-fig{margin:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--navy-soft)}
 .article-fig img{display:block;width:100%;height:auto}
+.article-fig figcaption{padding:10px 14px;font-size:.92rem;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
 .article .prose{max-width:none}
 .related{margin-top:3rem;max-width:860px}
 .related h2{font-size:1.3rem}
