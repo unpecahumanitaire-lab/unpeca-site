@@ -275,7 +275,7 @@ def build_individual_pages(site, kind, items, assigned, shell, lm, cfg):
         if near:
             lis = "".join(f'<li><a href="/{folder}/{s}/">{bs.bi(o.get("title_fr"), o.get("title_en"))}</a></li>' for _, o, s in near)
             related = (f'<aside class="related" aria-labelledby="rel"><h2 id="rel">{bs.bi("À lire aussi" if kind == "actualites" else "Autres projets", "More news" if kind == "actualites" else "Other projects")}</h2><ul>{lis}</ul></aside>')
-        crumb = (f'<nav class="breadcrumb" aria-label="Fil d\'Ariane"><ol><li><a href="/">{bs.bi("Accueil", "Home")}</a></li>'
+        crumb = (f'<nav class="breadcrumb" aria-label="Fil d\'Ariane" data-aria-fr="Fil d\'Ariane" data-aria-en="Breadcrumb"><ol><li><a href="/">{bs.bi("Accueil", "Home")}</a></li>'
                  f'<li><a href="/{section_page}">{bs.bi(sec_fr, sec_en)}</a></li>'
                  f'<li aria-current="page">{bs.bi(short(t_fr, 70), short(t_en, 70))}</li></ol></nav>')
         main = (f'<main id="contenu">\n\n<div class="page-hero"><div class="wrap">{crumb}'

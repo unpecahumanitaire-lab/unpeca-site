@@ -19,12 +19,22 @@
     document.querySelectorAll("[data-title-fr]").forEach(function () {});
     var t = document.documentElement.getAttribute("data-title-" + l);
     if (t) document.title = t;
+    document.querySelectorAll("[data-aria-fr]").forEach(function (el) {
+      el.setAttribute("aria-label", el.getAttribute("data-aria-" + l) || el.getAttribute("data-aria-fr"));
+    });
     document.querySelectorAll("img[data-alt-fr]").forEach(function (im) {
       var a = im.getAttribute("data-alt-" + l) || im.getAttribute("data-alt-fr");
       if (a !== null) im.setAttribute("alt", a);
     });
   }
   setLang(getLang());
+
+  /* ---------- Année du copyright (automatique ; valeur de repli dans le HTML : 2026\u20132027) ---------- */
+  (function () {
+    var y = new Date().getFullYear();
+    var txt = "2026\u2013" + Math.max(2027, y);
+    document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = txt; });
+  })();
   document.querySelectorAll(".lang button").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
   });
@@ -409,6 +419,7 @@
   /* ---------- Formulaire de contact ---------- */
   var form = document.querySelector("form.contact");
   if (form) {
+    form.addEventListener("input", function (ev) { if (ev.target && ev.target.removeAttribute) ev.target.removeAttribute("aria-invalid"); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var msg = form.querySelector(".form-msg");
@@ -416,6 +427,22 @@
       function show(cls, fr, en) { msg.className = "form-msg " + cls; msg.textContent = lang === "en" ? en : fr; }
       var fd = new FormData(form);
       if (fd.get("_gotcha")) return; // anti-spam
+
+      // Contrôle des champs avant envoi
+      var fields = ["name", "email", "message"];
+      fields.forEach(function (n) { var el = form.elements[n]; if (el) el.removeAttribute("aria-invalid"); });
+      var errs = [], firstBad = null;
+      function bad(n, fr, en) { errs.push(lang === "en" ? en : fr); var el = form.elements[n]; if (el) { el.setAttribute("aria-invalid", "true"); if (!firstBad) firstBad = el; } }
+      var vName = String(fd.get("name") || "").trim(), vEmail = String(fd.get("email") || "").trim(), vMsg = String(fd.get("message") || "").trim();
+      if (!vName) bad("name", "Veuillez indiquer votre nom.", "Please enter your name.");
+      if (!vEmail) bad("email", "Veuillez indiquer votre adresse e-mail.", "Please enter your email address.");
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vEmail)) bad("email", "L'adresse e-mail semble incorrecte (exemple : nom@domaine.com).", "The email address looks incorrect (example: name@domain.com).");
+      if (!vMsg) bad("message", "Veuillez écrire votre message.", "Please write your message.");
+      if (errs.length) {
+        msg.className = "form-msg err"; msg.textContent = errs.join(" ");
+        if (firstBad) firstBad.focus();
+        return;
+      }
       var endpoint = form.getAttribute("data-endpoint") || "";
       if (!endpoint || endpoint.indexOf("VOTRE_ID") > -1) {
         // Mode de secours : ouvre le logiciel de messagerie de la personne
